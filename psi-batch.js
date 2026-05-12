@@ -24,8 +24,8 @@ const fs = require('fs');
 // ─── Config ──────────────────────────────────────────────────────────────────
 
 const URLS = [
-	'https://staging3.mercedes-md.com/',
-	'https://staging4.mercedes-md.com/',
+	'https://your-url-1/',
+	'https://your-url-2/',
 ];
 
 const PSI_ENDPOINT =
