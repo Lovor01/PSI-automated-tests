@@ -4,7 +4,8 @@ A Node.js script which runs chosen number of runs and outputs detailed results i
 
 ## Usage
 
-   node psi-batch.js <runs> [strategy] --urls=<url1,url2,...> [--key=YOUR_API_KEY]
+```
+node psi-batch.js <runs> [strategy] --urls=<url1,url2,...> [--key=YOUR_API_KEY]
 
  Arguments:
    runs         Number of times to test each URL (required)
@@ -20,3 +21,4 @@ A Node.js script which runs chosen number of runs and outputs detailed results i
    PSI_API_KEY=AIza... node psi-batch.js 10 desktop
 
  Results are written to: psi-results-<timestamp>.json + psi-results-<timestamp>.csv
+```
