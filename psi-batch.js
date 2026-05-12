@@ -3,19 +3,22 @@
  * Google PageSpeed Insights batch runner
  *
  * Usage:
- *   node psi-batch.js <runs> [strategy] [--key=YOUR_API_KEY]
+ *   node psi-batch.js <runs> [strategy] --urls=<url1,url2,...> [--key=YOUR_API_KEY]
  *
  * Arguments:
- *   runs       Number of times to test each URL (required)
- *   strategy   "mobile" | "desktop" | "both"  (default: both)
- *   --key      PSI API key (or set env var PSI_API_KEY)
+ *   runs         Number of times to test each URL (required)
+ *   strategy     "mobile" | "desktop" | "both"  (default: both)
+ *   --urls       Comma-separated list of URLs to test (default: staging3 + staging4)
+ *   --key        PSI API key (or set env var PSI_API_KEY)
  *
  * Examples:
  *   node psi-batch.js 5
  *   node psi-batch.js 3 mobile --key=AIza...
+ *   node psi-batch.js 10 desktop --urls=https://example.com/,https://other.com/
+ *   node psi-batch.js 5 both --urls=https://example.com/ --key=AIza...
  *   PSI_API_KEY=AIza... node psi-batch.js 10 desktop
  *
- * Results are written to: psi-results-<timestamp>.json
+ * Results are written to: psi-results-<timestamp>.json + psi-results-<timestamp>.csv
  */
 
 const https = require('https');
@@ -23,7 +26,7 @@ const fs = require('fs');
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 
-const URLS = [
+const DEFAULT_URLS = [
 	'https://your-url-1/',
 	'https://your-url-2/',
 ];
@@ -44,7 +47,7 @@ if (!runs || runs < 1) {
 		'Error: first argument must be a positive integer (number of runs).',
 	);
 	console.error(
-		'Usage: node psi-batch.js <runs> [mobile|desktop|both] [--key=...]',
+		'Usage: node psi-batch.js <runs> [mobile|desktop|both] [--urls=url1,url2] [--key=...]',
 	);
 	process.exit(1);
 }
@@ -60,6 +63,22 @@ if (!validStrategies.includes(strategyArg)) {
 }
 const strategies =
 	strategyArg === 'both' ? ['mobile', 'desktop'] : [strategyArg];
+
+const urlsArg = args.find(a => a.startsWith('--urls='));
+const URLS = urlsArg
+	? urlsArg
+			.split('=')
+			.slice(1)
+			.join('=')
+			.split(',')
+			.map(u => u.trim())
+			.filter(Boolean)
+	: DEFAULT_URLS;
+
+if (URLS.length === 0) {
+	console.error('Error: --urls must contain at least one URL.');
+	process.exit(1);
+}
 
 const keyArg = args.find(a => a.startsWith('--key='));
 const apiKey =
